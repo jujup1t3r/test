@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>04551 - I have a question...</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff5f7;
+            overflow: hidden;
+            transition: background 0.5s;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            z-index: 5;
+        }
+        h1 { color: #ff4d6d; margin-bottom: 10px; transition: 0.3s; }
+        p { color: #555; margin-bottom: 30px; font-size: 1.1rem; }
+        
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 100px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        #noBtn {
+            background-color: #e9ecef;
+            color: #6c757d;
+            position: fixed; /* ให้มันวิ่งหนีไปทั่วจอจริงๆ */
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="mainCard">
+        <h1 id="question">Will you be my partner? ❤️</h1>
+        <p id="subtext">I really miss you... 04551</p>
+
+        <div class="btn-group">
+            <button id="yesBtn" onclick="congrats()">YES!</button>
+            <button id="noBtn" onmouseover="moveButton()">NO</button>
+        </div>
+    </div>
+
+    <script>
+        let scale = 1;
+        let noCount = 0;
+        const phrases = [
+            "Will you be my partner? ❤️",
+            "Are you sure? 🥺",
+            "Think again... 🌹",
+            "Don't be like that! 😭",
+            "You can't escape my love! 😈",
+            "Just say YES already! ✨"
+        ];
+
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const question = document.getElementById('question');
+            
+            // 1. วิ่งหนี!
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 20);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 20);
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            // 2. ขยายปุ่ม YES!
+            scale += 0.3; // เพิ่มขนาดทีละ 30%
+            yesBtn.style.transform = `scale(${scale})`;
+            
+            // 3. เปลี่ยนข้อความอ้อน
+            noCount++;
+            if (noCount < phrases.length) {
+                question.innerText = phrases[noCount];
+            } else {
+                question.innerText = "There is only one choice! 😘";
+            }
+
+            // 4. เปลี่ยนสีพื้นหลังให้เข้มขึ้นตามความพยายามหนี
+            document.body.style.backgroundColor = `rgb(255, ${245 - (noCount*10)}, ${247 - (noCount*10)})`;
+        }
+
+        function congrats() {
+            document.body.innerHTML = `
+                <div style="text-align:center; animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                    <h1 style="font-size: 80px; color: #ff4d6d; margin: 0;">🎉 MISSION COMPLETE! 🎉</h1>
+                    <p style="font-size: 24px; color: #555;">
+                        04551 - You're mine now! ❤️<br>
+                        (I knew you'd say yes eventually 😉)
+                    </p>
+                    <div style="font-size: 100px;">👩‍❤️‍👨✨🌸</div>
+                </div>
+            `;
+        }
+    </script>
+
+    <style>
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</body>
+</html>
