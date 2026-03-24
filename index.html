@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UI-UX Assignment V.2</title>
+    <title>CSC212_Frontend_Assignment_V2</title>
     <style>
         body {
             display: flex;
@@ -14,7 +14,7 @@
             margin: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #fff5f7;
-            overflow: hidden;
+            overflow: hidden; /* กัน Scroll bar โผล่ตอนปุ่มวิ่งหนี */
             transition: background 0.5s;
         }
         .card {
@@ -24,17 +24,18 @@
             box-shadow: 0 10px 25px rgba(255, 77, 109, 0.1);
             text-align: center;
             max-width: 450px;
-            width: 90%;
+            width: 85%;
             z-index: 5;
+            position: relative;
         }
-        h1 { color: #ff4d6d; margin-bottom: 10px; transition: 0.3s; }
+        h1 { color: #ff4d6d; margin-bottom: 10px; transition: 0.3s; font-size: 1.8rem; }
         p { color: #555; margin-bottom: 30px; font-size: 1.1rem; }
         
         .btn-group {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 20px;
+            gap: 30px;
             min-height: 100px;
         }
         
@@ -45,20 +46,20 @@
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.2s ease;
         }
 
         #yesBtn {
             background-color: #ff4d6d;
             color: white;
             box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            z-index: 10; /* ให้ YES อยู่ข้างบนเสมอ */
         }
 
         #noBtn {
             background-color: #e9ecef;
             color: #6c757d;
-            position: fixed; /* ให้มันวิ่งหนีไปทั่วจอจริงๆ */
-            z-index: 100;
+            z-index: 100; /* ให้ NO อยู่หน้าสุดตอนวิ่งหนีจะได้กดไม่โดน */
         }
     </style>
 </head>
@@ -70,7 +71,7 @@
 
         <div class="btn-group">
             <button id="yesBtn" onclick="congrats()">YES!</button>
-            <button id="noBtn" onmouseover="moveButton()">NO</button>
+            <button id="noBtn" onmouseover="moveButton()" onclick="moveButton()">NO</button>
         </div>
     </div>
 
@@ -91,17 +92,27 @@
             const yesBtn = document.getElementById('yesBtn');
             const question = document.getElementById('question');
             
-            // 1. วิ่งหนี!
-            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 20);
-            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 20);
-            noBtn.style.left = x + 'px';
-            noBtn.style.top = y + 'px';
+            // ทำให้ปุ่ม NO เป็น Fixed ทันทีที่ขยับ เพื่อให้วิ่งหนีได้ทั่วหน้าจอ
+            noBtn.style.position = 'fixed';
 
-            // 2. ขยายปุ่ม YES!
-            scale += 0.3; // เพิ่มขนาดทีละ 30%
-            yesBtn.style.transform = `scale(${scale})`;
+            // คำนวณตำแหน่งสุ่มที่ปลอดภัย (ไม่หลุดขอบจอ)
+            const padding = 20;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+
+            // 2. ขยายปุ่ม YES (จำกัดขนาดที่ 5 เท่า ไม่ให้ล้นจอเกินไป)
+            if (scale < 5) {
+                scale += 0.4;
+                yesBtn.style.transform = `scale(${scale})`;
+            }
             
-            // 3. เปลี่ยนข้อความอ้อน
+            // 3. เปลี่ยนข้อความอ้อนๆ
             noCount++;
             if (noCount < phrases.length) {
                 question.innerText = phrases[noCount];
@@ -109,25 +120,28 @@
                 question.innerText = "There is only one choice! 😘";
             }
 
-            // 4. เปลี่ยนสีพื้นหลังให้เข้มขึ้นตามความพยายามหนี
-            document.body.style.backgroundColor = `rgb(255, ${245 - (noCount*10)}, ${247 - (noCount*10)})`;
+            // 4. เปลี่ยนสีพื้นหลังให้ดูโรแมนติกขึ้น (ชมพูเข้มขึ้น)
+            const colorVal = Math.max(180, 245 - (noCount * 10));
+            document.body.style.backgroundColor = `rgb(255, ${colorVal}, ${colorVal + 2})`;
         }
 
         function congrats() {
+            // เมื่อกด YES จะแสดงหน้าจอฉลอง
             document.body.innerHTML = `
-                <div style="text-align:center; animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                    <h1 style="font-size: 80px; color: #ff4d6d; margin: 0;">🎉 MISSION COMPLETE! 🎉</h1>
+                <div style="text-align:center; animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                    <h1 style="font-size: 70px; color: #ff4d6d; margin: 0;">🎉 YES! 🎉</h1>
                     <p style="font-size: 24px; color: #555;">
                         04551 - You're mine now! ❤️<br>
-                        (I knew you'd say yes eventually 😉)
+                        "I really miss you, and I'm so happy."
                     </p>
-                    <div style="font-size: 100px;">👩‍❤️‍👨✨🌸</div>
+                    <div style="font-size: 100px; margin-top: 20px;">👩‍❤️‍👨✨🌸</div>
                 </div>
             `;
         }
     </script>
 
     <style>
+        /* Animation ตอนจบ */
         @keyframes pop {
             0% { transform: scale(0.5); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
